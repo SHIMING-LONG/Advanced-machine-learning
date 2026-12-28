@@ -20,18 +20,21 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 ```
 code/
   data/                 Fashion-MNIST 原始数据
-  step1_baseline.py     第一步：固定 dropout + MC dropout 评估
+  step1_baseline.py     第一步：固定 dropout + MC dropout 评估（也是后面各步共用的定义）
+  step2_schedules.py    第二步：5 种 dropout 调度
 results/
   step1/                第一步的运行输出和指标
+  step2/                第二步的运行输出、指标和曲线图
 ```
 
 ## 运行环境
 
 ```bash
 python3 -m venv code/.venv
-code/.venv/bin/pip install torch torchvision numpy
+code/.venv/bin/pip install torch torchvision numpy matplotlib
 cd code
 .venv/bin/python step1_baseline.py
+.venv/bin/python step2_schedules.py
 ```
 
 所有实验都在 CPU 上运行，以保证结果可复现。
@@ -41,7 +44,7 @@ cd code
 | 步骤 | 内容 | 状态 |
 |---|---|---|
 | Step 1 | 跑通最小流程：固定 p 的 CNN，比较普通预测和 MC dropout | ✅ 完成 |
-| Step 2 | 各种 dropout 调度（固定、线性递增、指数递增、递减），每个 epoch 记录 p 和验证集 ECE | ⏳ |
+| Step 2 | 各种 dropout 调度（固定、线性递增、指数递增、递减），每个 epoch 记录 p 和验证集 ECE | ✅ 完成（10% 数据试跑） |
 | Step 3 | calibration-feedback dropout（我们的方法） | ⏳ |
 | Step 4 | 三种数据量 × 5 个随机种子，批量运行 | ⏳ |
 | Step 5 | 温度缩放、Deep Ensemble、旋转偏移、MNIST OOD | ⏳ |
@@ -96,3 +99,75 @@ cd code
 ### 局限
 
 只用了 1 个随机种子、1 个 p 值、全量数据和 10 个 epoch，所以以上只是流程检查，不是结论。正式比较在 step4 中用 5 个种子和三种数据量完成。
+
+---
+
+## Step 2：dropout 调度（Q1、Q2）
+
+代码：[`code/step2_schedules.py`](code/step2_schedules.py) · 结果：[`results/step2/`](results/step2/)
+
+### 目的
+
+让 dropout 率 p 在训练中按事先定好的规则变化，初步比较不同调度对 MC dropout 校准的影响。
+
+### 思路
+
+1. **代码复用**：step2 直接从 step1 导入数据、模型、训练函数、两种预测方法和指标。step1 的执行部分放在 `if __name__ == "__main__":` 下，所以被导入时不会重新训练。
+2. **数据**：10% 的训练集，每类 550 张，共 5500 张；验证集和测试集与 step1 相同。数据少时模型更容易过度自信，调度的作用更容易显现，这也对应 Q3 的小数据情况。全量数据留到 step4。
+3. **5 种调度**（pmax = 0.3，每个 epoch 开始前设置 `model.p`）
+
+   | 调度 | p 的变化 | 平均 p |
+   |---|---|---|
+   | 无 dropout | 一直是 0 | 0 |
+   | 固定 | 一直是 0.3 | 0.30 |
+   | 线性递增 | 0 → 0.3，匀速 | 0.15 |
+   | 指数递增（Morerio et al.） | p = 0.3·(1 − e^(−10s))，s 为训练进度 0→1 | 约 0.27 |
+   | 递减 | 0.3 → 0.1，匀速 | 0.20 |
+
+   递减调度只降到 0.1，而不是 0：降到 0 的话，测试时就没有 MC dropout 了。
+4. **训练**：30 个 epoch，Adam（lr = 1e-3）。每种调度都用同一个随机种子初始化，起点相同。每个 epoch 结束后，在验证集上用 MC dropout（当前 p，T = 10）记录 ECE 和 gap。
+5. **测试**：三种方式
+   - (a) 普通预测（关闭 dropout）
+   - (b) **主结果**：MC dropout，所有调度测试时都用 p = 0.3。测试条件相同，差别只来自训练方式。
+   - (c) 补充结果：MC dropout，测试时用训练结束时的 p（提案原来的设定）
+
+### 结果
+
+（10% 训练集，1 个随机种子，每种调度约 6-12 分钟）
+
+**测试集，主结果 (b)：MC dropout，p = 0.3，T = 30**
+
+| 调度 | acc | NLL | ECE | gap |
+|---|---|---|---|---|
+| 无 dropout | 0.8732 | 0.3762 | 0.0337 | −0.0337 |
+| 固定 | 0.8782 | **0.3435** | 0.0134 | +0.0107 |
+| 线性递增 | **0.8805** | 0.3486 | **0.0092** | +0.0048 |
+| 指数递增 | 0.8746 | 0.3527 | 0.0121 | +0.0089 |
+| 递减 | 0.8754 | 0.3599 | 0.0164 | +0.0163 |
+
+**测试集 ECE，三种测试方式对比**
+
+| 调度 | (a) 普通预测 | (b) MC，p = 0.3 | (c) MC，p = 训练结束时的 p |
+|---|---|---|---|
+| 无 dropout | 0.0599 | 0.0337 | — |
+| 固定 | 0.0370 | 0.0134 | 0.0114（p = 0.3） |
+| 线性递增 | 0.0382 | 0.0092 | 0.0091（p = 0.3） |
+| 指数递增 | 0.0376 | 0.0121 | 0.0127（p = 0.3） |
+| 递减 | 0.0596 | 0.0164 | 0.0473（p = 0.1） |
+
+训练曲线：[`results/step2/step2_curves.png`](results/step2/step2_curves.png)
+
+![step2 curves](results/step2/step2_curves.png)
+
+### 发现
+
+- **小数据下出现了过度自信**：无 dropout 的模型在训练后期越来越过度自信，验证集 gap 从约 0 升到 +0.06，普通预测的 ECE 达到 0.06。这和 step1 全量数据时的情况不同，印证了 step1 的猜测：MC dropout 的作用要在模型过度自信时才能体现。
+- **MC dropout 这次明显有效**：所有训练时用了 dropout 的模型，MC dropout 都把 ECE 从约 0.04-0.06 降到约 0.01-0.016。
+- **几种调度之间差别不大**：线性递增最好（ECE 0.0092），固定和指数递增居中（0.0134、0.0121），递减最差（0.0164）。准确率都在 87.5%-88% 左右，没有实质差别。只有 1 个种子，这些差距可能只是随机波动。
+- **Q2 的初步迹象：训练后期的 p 比平均 p 更重要**。递减调度的平均 p（0.20）比线性递增（0.15）还高，但校准更差。从曲线看，递减调度在 p 降低后的后期重新变得过度自信，走向和无 dropout 相似。这说明训练**结束时**的 p 可能比平均 p 更关键，需要 step4 的多种子实验验证。
+- **测试时的 p 很关键**：递减调度用训练结束时的 p = 0.1 做 MC 预测，ECE 为 0.047，几乎没有改善；用 p = 0.3 则降到 0.016。无 dropout 模型只在测试时加 dropout，则会变得不够自信（gap −0.034）。
+- **验证集上的校准信号波动很大**：ECE 曲线逐个 epoch 上下跳动。step3 的方法要用验证集 gap 来调 p，因此需要用滑动平均来平滑，这和提案里的设计一致。
+
+### 局限
+
+只有 1 个随机种子和 10% 一种数据量，调度之间的差距还不能下结论。正式比较在 step4 中用 5 个种子和三种数据量完成，并报告均值 ± 标准差。
