@@ -81,18 +81,35 @@ for epoch in range(EPOCHS):
 
 
 # ---------------- 4. 预测 ----------------
-@torch.no_grad()
-def predict(model, loader, mc=False, T=1):
-    """返回所有样本的预测概率 (N, 10) 和真实标签 (N,)。
-    mc=True 时做 T 次随机前向传播，把 softmax 概率取平均。"""
-    model.eval()
-    model.mc = mc
+# 两种预测方法，都返回所有测试样本的预测概率 (N, 10) 和真实标签 (N,)
+
+@torch.no_grad()   # 预测时不需要算梯度
+def predict_standard(model, loader):
+    """方法 (a) 普通预测：关闭 dropout，每张图只预测 1 次。"""
+    model.eval()       # 测试模式
+    model.mc = False   # dropout 关闭 → 每次预测结果都一样
     probs, labels = [], []
     for x, y in loader:
-        p = torch.stack([F.softmax(model(x), dim=1) for _ in range(T)]).mean(0)
+        p = F.softmax(model(x), dim=1)   # 预测 1 次，得到概率
         probs.append(p)
         labels.append(y)
-    model.mc = False
+    return torch.cat(probs).numpy(), torch.cat(labels).numpy()
+
+
+@torch.no_grad()
+def predict_mc_dropout(model, loader, T):
+    """方法 (b) MC dropout：保持 dropout 打开，每张图预测 T 次，概率取平均。"""
+    model.eval()
+    model.mc = True    # 测试时也打开 dropout → 每次随机丢掉不同的神经元，结果不同
+    probs, labels = [], []
+    for x, y in loader:
+        samples = []
+        for _ in range(T):                          # 重复预测 T 次
+            samples.append(F.softmax(model(x), dim=1))
+        p = torch.stack(samples).mean(0)            # T 次的概率取平均
+        probs.append(p)
+        labels.append(y)
+    model.mc = False   # 用完关掉开关
     return torch.cat(probs).numpy(), torch.cat(labels).numpy()
 
 
@@ -123,9 +140,12 @@ def report(name, probs, labels):
 
 
 print()
+probs_a, labels = predict_standard(model, test_loader)          # 方法 (a)
+probs_b, _ = predict_mc_dropout(model, test_loader, T=T_MC)      # 方法 (b)
+
 results = {
-    "standard": report("Standard (dropout off)", *predict(model, test_loader)),
-    "mc_dropout": report(f"MC dropout (T={T_MC})", *predict(model, test_loader, mc=True, T=T_MC)),
+    "standard": report("Standard (dropout off)", probs_a, labels),
+    "mc_dropout": report(f"MC dropout (T={T_MC})", probs_b, labels),
 }
 
 
