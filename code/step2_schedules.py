@@ -153,17 +153,21 @@ def plot_curves(all_history, path):
 
 
 # ---------------- 5. 汇总表：三种测试方式并排对比 ----------------
-def print_summary(all_test):
-    """每种调度一行，并排列出 (a) 普通预测、(b) MC p=0.3、(c) MC p=训练结束时的 p。"""
+def print_summary(all_test, names=None, labels=None):
+    """每种调度一行，并排列出 (a) 普通预测、(b) MC p=0.3、(c) MC p=训练结束时的 p。
+    names / labels 默认是本文件的 5 种调度；step3 会传入加上新方法后的列表。"""
+    names = names or SCHEDULES
+    labels = labels or LABELS
+    w = max(24, max(len(labels[n]) for n in names) + 2)     # 第一列宽度，按最长的名字自动调整
     methods = [("standard", "(a) Std"), ("mc_p_test", f"(b) MC{P_TEST}"), ("mc_p_final", "(c) MCend")]
     print(f"\n汇总（测试集）  (a) 普通预测  (b) MC dropout, p = {P_TEST}（主结果）  "
           f"(c) MC dropout, p = 训练结束时的 p")
     for key, title in [("ece", "ECE（越低越好）"), ("nll", "NLL（越低越好）"),
                        ("gap", "gap = 置信度 − 准确率（>0 过度自信，<0 不够自信）"), ("acc", "准确率")]:
         print(f"\n{title}")
-        print(f"{'schedule':<24}" + "".join(f"{label:>11}" for _, label in methods) + f"{'end p':>8}")
-        for name in SCHEDULES:
-            row = f"{LABELS[name]:<24}"
+        print(f"{'schedule':<{w}}" + "".join(f"{label:>11}" for _, label in methods) + f"{'end p':>8}")
+        for name in names:
+            row = f"{labels[name]:<{w}}"
             for m, _ in methods:
                 r = all_test[name][m]
                 row += f"{'—':>11}" if r is None else (f"{r[key]:>+11.4f}" if key == "gap" else f"{r[key]:>11.4f}")

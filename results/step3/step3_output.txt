@@ -1,0 +1,76 @@
+训练集 5500 张（10%），30 个 epoch；p 从 0.1 开始，范围 [0.05, 0.5]，η = 2.0，β = 0.7
+
+=== Calibration feedback (ours) ===
+  epoch  1  p 0.100  loss 1.1853  val acc 0.7524  val ECE 0.0696  gap -0.0696  smoothed -0.0209  → next p 0.058  (12s)
+  epoch  2  p 0.058  loss 0.6304  val acc 0.7826  val ECE 0.0281  gap -0.0007  smoothed -0.0148  → next p 0.050  (25s)
+  epoch  3  p 0.050  loss 0.5143  val acc 0.8164  val ECE 0.0241  gap -0.0197  smoothed -0.0163  → next p 0.050  (38s)
+  epoch  4  p 0.050  loss 0.4746  val acc 0.8302  val ECE 0.0205  gap -0.0183  smoothed -0.0169  → next p 0.050  (51s)
+  epoch  5  p 0.050  loss 0.4204  val acc 0.8404  val ECE 0.0216  gap -0.0208  smoothed -0.0181  → next p 0.050  (62s)
+  epoch  6  p 0.050  loss 0.3888  val acc 0.8522  val ECE 0.0154  gap -0.0145  smoothed -0.0170  → next p 0.050  (73s)
+  epoch  7  p 0.050  loss 0.3491  val acc 0.8582  val ECE 0.0126  gap -0.0086  smoothed -0.0145  → next p 0.050  (85s)
+  epoch  8  p 0.050  loss 0.3345  val acc 0.8524  val ECE 0.0128  gap -0.0045  smoothed -0.0115  → next p 0.050  (96s)
+  epoch  9  p 0.050  loss 0.3115  val acc 0.8644  val ECE 0.0067  gap +0.0031  smoothed -0.0071  → next p 0.050  (108s)
+  epoch 10  p 0.050  loss 0.2973  val acc 0.8682  val ECE 0.0132  gap -0.0098  smoothed -0.0079  → next p 0.050  (119s)
+  epoch 11  p 0.050  loss 0.2849  val acc 0.8488  val ECE 0.0298  gap +0.0286  smoothed +0.0031  → next p 0.056  (130s)
+  epoch 12  p 0.056  loss 0.2725  val acc 0.8618  val ECE 0.0310  gap +0.0254  smoothed +0.0098  → next p 0.076  (141s)
+  epoch 13  p 0.076  loss 0.2572  val acc 0.8742  val ECE 0.0135  gap +0.0081  smoothed +0.0093  → next p 0.094  (152s)
+  epoch 14  p 0.094  loss 0.2470  val acc 0.8734  val ECE 0.0128  gap +0.0123  smoothed +0.0102  → next p 0.115  (163s)
+  epoch 15  p 0.115  loss 0.2298  val acc 0.8730  val ECE 0.0106  gap +0.0002  smoothed +0.0072  → next p 0.129  (174s)
+  epoch 16  p 0.129  loss 0.2267  val acc 0.8788  val ECE 0.0125  gap +0.0108  smoothed +0.0082  → next p 0.145  (186s)
+  epoch 17  p 0.145  loss 0.2206  val acc 0.8804  val ECE 0.0137  gap +0.0029  smoothed +0.0066  → next p 0.159  (197s)
+  epoch 18  p 0.159  loss 0.2145  val acc 0.8650  val ECE 0.0271  gap +0.0262  smoothed +0.0125  → next p 0.184  (208s)
+  epoch 19  p 0.184  loss 0.2168  val acc 0.8794  val ECE 0.0100  gap +0.0051  smoothed +0.0103  → next p 0.204  (220s)
+  epoch 20  p 0.204  loss 0.2034  val acc 0.8792  val ECE 0.0113  gap +0.0066  smoothed +0.0092  → next p 0.222  (231s)
+  epoch 21  p 0.222  loss 0.1986  val acc 0.8838  val ECE 0.0097  gap +0.0010  smoothed +0.0067  → next p 0.236  (243s)
+  epoch 22  p 0.236  loss 0.2027  val acc 0.8838  val ECE 0.0096  gap -0.0001  smoothed +0.0047  → next p 0.245  (255s)
+  epoch 23  p 0.245  loss 0.1975  val acc 0.8738  val ECE 0.0113  gap +0.0024  smoothed +0.0040  → next p 0.253  (266s)
+  epoch 24  p 0.253  loss 0.1920  val acc 0.8738  val ECE 0.0162  gap +0.0148  smoothed +0.0072  → next p 0.268  (277s)
+  epoch 25  p 0.268  loss 0.1875  val acc 0.8790  val ECE 0.0126  gap +0.0053  smoothed +0.0067  → next p 0.281  (289s)
+  epoch 26  p 0.281  loss 0.1886  val acc 0.8790  val ECE 0.0076  gap +0.0026  smoothed +0.0054  → next p 0.292  (300s)
+  epoch 27  p 0.292  loss 0.1843  val acc 0.8868  val ECE 0.0075  gap -0.0050  smoothed +0.0023  → next p 0.297  (312s)
+  epoch 28  p 0.297  loss 0.1862  val acc 0.8858  val ECE 0.0102  gap +0.0063  smoothed +0.0035  → next p 0.304  (323s)
+  epoch 29  p 0.304  loss 0.1801  val acc 0.8888  val ECE 0.0089  gap -0.0043  smoothed +0.0012  → next p 0.306  (335s)
+  epoch 30  p 0.306  loss 0.1801  val acc 0.8826  val ECE 0.0109  gap +0.0033  smoothed +0.0018  → next p 0.310  (347s)
+(a) Standard           acc 0.8777   NLL 0.3786   ECE 0.0400   overconfidence gap +0.0400
+(b) MC p=0.3           acc 0.8777   NLL 0.3463   ECE 0.0109   overconfidence gap +0.0067
+(c) MC p=0.31          acc 0.8780   NLL 0.3462   ECE 0.0064   overconfidence gap +0.0050
+
+汇总（测试集）  (a) 普通预测  (b) MC dropout, p = 0.3（主结果）  (c) MC dropout, p = 训练结束时的 p
+
+ECE（越低越好）
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                        0.0599     0.0337          —    0.00
+Fixed                             0.0370     0.0134     0.0114    0.30
+Linear increasing                 0.0382     0.0092     0.0091    0.30
+Exponential increasing            0.0376     0.0121     0.0127    0.30
+Decreasing                        0.0596     0.0164     0.0473    0.10
+Calibration feedback (ours)       0.0400     0.0109     0.0064    0.31
+
+NLL（越低越好）
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                        0.4349     0.3762          —    0.00
+Fixed                             0.3730     0.3435     0.3436    0.30
+Linear increasing                 0.3757     0.3486     0.3485    0.30
+Exponential increasing            0.3765     0.3527     0.3517    0.30
+Decreasing                        0.4297     0.3599     0.3946    0.10
+Calibration feedback (ours)       0.3786     0.3463     0.3462    0.31
+
+gap = 置信度 − 准确率（>0 过度自信，<0 不够自信）
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                       +0.0595    -0.0337          —    0.00
+Fixed                            +0.0368    +0.0107    +0.0095    0.30
+Linear increasing                +0.0382    +0.0048    +0.0027    0.30
+Exponential increasing           +0.0372    +0.0089    +0.0070    0.30
+Decreasing                       +0.0593    +0.0163    +0.0471    0.10
+Calibration feedback (ours)      +0.0400    +0.0067    +0.0050    0.31
+
+准确率
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                        0.8767     0.8732          —    0.00
+Fixed                             0.8798     0.8782     0.8794    0.30
+Linear increasing                 0.8822     0.8805     0.8823    0.30
+Exponential increasing            0.8764     0.8746     0.8767    0.30
+Decreasing                        0.8773     0.8754     0.8762    0.10
+Calibration feedback (ours)       0.8777     0.8777     0.8780    0.31
+
+已保存: ../results/step3/step3_results.json, ../results/step3/step3_curves.png
