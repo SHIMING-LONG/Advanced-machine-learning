@@ -1,0 +1,14 @@
+# Python 虚拟环境（约 1 GB，别人可以自己重新安装）
+.venv/
+__pycache__/
+
+# 课程文档（提案、说明、PPT），不放进公开仓库
+*.docx
+*.pdf
+~$*
+
+# macOS 系统文件
+.DS_Store
+
+# 根目录下重复的数据副本（和 code/data 完全一样），只上传 code/data
+/data/

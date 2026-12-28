@@ -1,0 +1,14 @@
+epoch  1  train loss 0.5708  (30s)
+epoch  2  train loss 0.3617  (62s)
+epoch  3  train loss 0.3174  (106s)
+epoch  4  train loss 0.2904  (153s)
+epoch  5  train loss 0.2660  (200s)
+epoch  6  train loss 0.2484  (247s)
+epoch  7  train loss 0.2369  (291s)
+epoch  8  train loss 0.2233  (338s)
+epoch  9  train loss 0.2127  (382s)
+epoch 10  train loss 0.2048  (426s)
+
+Standard (dropout off) acc 0.9125   NLL 0.2368   ECE 0.0072   overconfidence gap +0.0061
+MC dropout (T=30)      acc 0.9118   NLL 0.2387   ECE 0.0145   overconfidence gap -0.0124
+
