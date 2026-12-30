@@ -17,18 +17,19 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 
 ## 到目前为止
 
-*更新于 2026-12-30。各步骤的细节见后面的 Step 1-3 小节。*
+*更新于 2026-12-30。各步骤的细节见后面的 Step 1-4 小节。*
 
 
-流程已经跑通，并在 **10% 数据、1 个随机种子**上做了初步比较：calibration-feedback dropout能按设计工作，校准结果是所有方法中最好的，但领先幅度很小，**还不能下结论**。正式结果要等 step 5（3 种数据量 × 5 个种子）。
+流程已经跑通，并在 **10% 数据、1 个随机种子**上做了初步比较：calibration-feedback dropout能按设计工作，用自己调出来的 p 测试时校准结果是所有方法中最好的，但领先幅度很小，**还不能下结论**。Concrete Dropout（step 4）也已实现并试跑，可以作为 step 5 的 baseline。正式结果要等 step 5（3 种数据量 × 5 个种子）。
 
-### 三个步骤各是什么性质
+### 各步骤是什么性质
 
 | 步骤 | 性质 | 能与calibration-feedback dropout比较吗 | 在报告里怎么用 |
 |---|---|---|---|
 | Step 1 | **预实验**：检查流程能否跑通 | 不能（全量数据、10 epoch，条件和后面不同） | 一两句话，作为研究动机 |
 | Step 2 | **初步结果**：5 种调度 | 能（和 step 3 条件完全相同） | 初步趋势；正式数字以 step 5 为准 |
 | Step 3 | **初步结果**：我们的方法 | — | 同上 |
+| Step 4 | **初步结果**：Concrete Dropout（baseline） | 能（同样条件） | 同上 |
 | Step 5 | **正式结果**（还没做） | 能 | 报告的结果表，均值 ± 标准差 |
 
 注意：`step1_baseline.py` 文件名里的 baseline 指"最基础的流程"，**不是**报告里拿来比较的 baseline 方法。
@@ -42,8 +43,9 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 | 无 dropout | baseline | 0.0337 | — |
 | 固定 p = 0.3 | baseline | 0.0134 | 0.0114 |
 | 指数递增（Morerio et al.） | baseline（已有方法） | 0.0121 | 0.0127 |
-| 线性递增 | 研究对象（Q1） | **0.0092** | 0.0091 |
+| 线性递增 | 研究对象（Q1） | 0.0092 | 0.0091 |
 | 递减 0.3 → 0.1 | 研究对象（Q2） | 0.0164 | 0.0473 |
+| Concrete Dropout（Gal et al.） | baseline（已有方法） | **0.0072** | 0.0271 |
 | **calibration feedback（ours）** | 我们的方法 | 0.0109 | **0.0064** |
 
 1. **数据少时模型会过度自信，MC dropout 能明显改善校准**：ECE 从普通预测的约 0.04-0.06 降到约 0.01。在全量数据下（step 1）模型本来就校准得很好，MC dropout 反而让它不够自信。
@@ -52,6 +54,7 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 4. **测试时用的 p 很关键**：同一个递减调度的模型，测试时用 p = 0.1 和 p = 0.3，ECE 差了约 3 倍。
 5. **准确率都在 87.5%-88.2% 之间**，各方法没有实质差别。
 6. **结果可复现**：在另一个终端重跑 step 2、3，所有数字完全一致。
+7. **Concrete Dropout 在两种测试方式下排名相反**：统一用 p = 0.3 测试时 ECE 最低（0.0072），用它自己学到的 p 测试时为 0.0271，明显过度自信。它学到的两层 p 方向相反（p1 升到 0.28，p2 降到 0.08），且 30 个 epoch 时 p1 还在上升。详见 Step 4 小节。
 
 ### 和谁比（baseline）
 
@@ -63,7 +66,7 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 | 指数递增（Curriculum Dropout，Morerio et al. 2017） | 已有的调度方法 | ✅ 已实现（step 2） |
 | 温度缩放 | 标准的事后校准方法 | ⏳ step 6，不需要重新训练 |
 | Deep Ensemble（M = 5） | 公认校准效果很强的方法 | ⏳ step 6，用 5 个无 dropout 种子的模型取平均，不需要重新训练 |
-| Concrete Dropout | 自动学习 p 的已有方法，和我们的方法最接近 | ⏳ step 4 写代码并试跑，step 5 正式运行 |
+| Concrete Dropout（Gal, Hron, Kendall 2017） | 自动学习 p 的已有方法，和我们的方法最接近 | ✅ 已实现（step 4），step 5 正式运行 |
 
 线性递增和递减不算 baseline，它们是用来回答 Q1、Q2 的研究对象。
 
@@ -77,8 +80,8 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 
 ### 下一步
 
-- **Step 4**：实现 Concrete Dropout，在 10% 数据上试跑，和 step 2、3 的结果比较。它是唯一一个需要训练新模型、但还没写代码的 baseline。
-- **Step 5**：1%、10%、100% 三种数据量 × 每种方法 5 个种子，批量运行。包括 5 种调度、固定 p = 0.1 和 0.5、calibration-feedback dropout 和 Concrete Dropout，并保存每个训练好的模型。
+- **Step 4** ✅ 已完成：Concrete Dropout 已实现并在 10% 数据上试跑。
+- **Step 5**：1%、10%、100% 三种数据量 × 每种方法 5 个种子，批量运行。包括 5 种调度、固定 p = 0.1 和 0.5、calibration-feedback dropout 和 Concrete Dropout，并保存每个训练好的模型。**开始前要先确定 epoch 数**：step 4 显示 30 个 epoch 时 Concrete Dropout 的 p 还没学到稳定。
 - **Step 6**：只做评估，不重新训练：温度缩放、Deep Ensemble、旋转偏移、MNIST OOD，全部使用 step 5 保存的模型。
 
 为什么这样排序：批量运行只能跑已经写好的方法。先把 Concrete Dropout 写好，step 5 一次就能跑完所有需要训练的方法；温度缩放和 Deep Ensemble 不需要训练，所以放在批量运行之后。
@@ -92,10 +95,12 @@ code/
   step1_baseline.py     第一步：固定 dropout + MC dropout 评估（也是后面各步共用的定义）
   step2_schedules.py    第二步：5 种 dropout 调度
   step3_feedback.py     第三步：calibration-feedback dropout（我们的方法）
+  step4_concrete.py     第四步：Concrete Dropout（baseline，自动学习 p）
 results/
   step1/                第一步的运行输出和指标
   step2/                第二步的运行输出、指标和曲线图
   step3/                第三步的运行输出、指标和曲线图
+  step4/                第四步的指标和曲线图
 ```
 
 ## 运行环境
@@ -107,6 +112,7 @@ cd code
 .venv/bin/python step1_baseline.py
 .venv/bin/python step2_schedules.py
 .venv/bin/python step3_feedback.py      # 需要先运行 step2
+.venv/bin/python step4_concrete.py      # 需要先运行 step2、step3
 ```
 
 所有实验都在 CPU 上运行，以保证结果可复现。
@@ -118,7 +124,7 @@ cd code
 | Step 1 | 跑通最小流程：固定 p 的 CNN，比较普通预测和 MC dropout | ✅ 完成 |
 | Step 2 | 各种 dropout 调度（固定、线性递增、指数递增、递减），每个 epoch 记录 p 和验证集 ECE | ✅ 完成（10% 数据试跑） |
 | Step 3 | calibration-feedback dropout（我们的方法） | ✅ 完成（10% 数据试跑） |
-| Step 4 | Concrete Dropout 基线：写代码，在 10% 数据上试跑 | ⏳ |
+| Step 4 | Concrete Dropout 基线：写代码，在 10% 数据上试跑 | ✅ 完成（10% 数据试跑） |
 | Step 5 | 批量正式运行：所有需要训练的方法 × 三种数据量 × 5 个随机种子，保存模型 | ⏳ |
 | Step 6 | 只做评估：温度缩放、Deep Ensemble、旋转偏移、MNIST OOD | ⏳ |
 | Step 7 | 出图、出表，写报告 | ⏳ |
@@ -305,3 +311,61 @@ cd code
 - **下限 p_min 起了作用**：前 11 个 epoch p 一直被卡在 0.05，说明 p_min 实际上也是一个会影响结果的参数，消融实验时需要一起考察。
 - **p 上升得比较慢**：η = 2 时每轮最多变化约 0.02，需要约 20 个 epoch 才从 0.05 升到 0.3。η 的影响需要做消融实验。
 - **公平性**：我们的方法在训练中用了验证集，其他调度没有。step 6 会给其他方法做温度缩放（同样使用这个验证集），再进行比较。
+
+---
+
+## Step 4：Concrete Dropout（baseline，Q4）
+
+代码：[`code/step4_concrete.py`](code/step4_concrete.py) · 结果：[`results/step4/`](results/step4/)
+
+### 目的
+
+实现已有的"自动学习 p"的方法 Concrete Dropout（Gal, Hron, Kendall 2017），在和 step 2、3 相同的条件下试跑，作为 calibration-feedback dropout 最直接的对手。step 5 批量运行前，所有需要训练的方法都要先写好。
+
+### 思路
+
+1. **p 变成可学习的参数**：每处 dropout 有自己的 p（p1：卷积之后；p2：输出层之前），用 p = sigmoid(logit) 表示，和网络权重一起用梯度下降更新。
+2. **让 dropout 可以求导**：训练时用"松弛的" Concrete 掩码（温度 t = 0.1）代替 0/1 的随机掩码；MC dropout 测试时仍用普通的 0/1 掩码。
+3. **损失 = 交叉熵 + 正则项**，每一层的正则项为
+   - 权重项：(l² / N)·‖W‖² / (1 − p)
+   - 熵项：(2K / N)·[p log p + (1 − p) log(1 − p)]，把 p 往 0.5 拉
+
+   其中 N 是训练样本数，K 是这一层的输入个数，l = 1e-4。
+4. **其他设置和 step 2、3 完全相同**：10% 数据、30 个 epoch、同一个随机种子；起始 p = 0.1，和我们的方法一样。测试同样是 (a)(b)(c) 三种，(c) 用学到的 p1、p2。
+
+### 结果
+
+（10% 训练集，1 个随机种子，约 10 分钟。这次运行没有保存终端日志，汇总表由 `step4_results.json` 整理。）
+
+**学到的 p**：p1 从 0.10 匀速升到 **0.28**，到第 30 个 epoch 还在上升；p2 从 0.10 缓慢降到 **0.08**。
+
+**测试集 ECE（7 种方法）**
+
+| 方法 | (a) 普通预测 | (b) MC，p = 0.3 | (c) MC，p = 训练结束时的 p | 结束时的 p |
+|---|---|---|---|---|
+| 无 dropout | 0.0599 | 0.0337 | — | 0 |
+| 固定 | 0.0370 | 0.0134 | 0.0114 | 0.30 |
+| 线性递增 | 0.0382 | 0.0092 | 0.0091 | 0.30 |
+| 指数递增 | 0.0376 | 0.0121 | 0.0127 | 0.30 |
+| 递减 | 0.0596 | 0.0164 | 0.0473 | 0.10 |
+| calibration feedback（ours） | 0.0400 | 0.0109 | **0.0064** | 0.31 |
+| **Concrete Dropout** | 0.0484 | **0.0072** | 0.0271 | 0.28 / 0.08 |
+
+Concrete Dropout 的 gap：(b) +0.0025，(c) +0.0271；准确率 87.8%，NLL（b）0.351，和其他方法相当。
+
+![step4 curves](results/step4/step4_curves.png)
+
+### 发现
+
+- **两层的 p 方向相反，主要是正则项决定的**：熵项把 p 往 0.5 拉的力度和这一层的输入个数 K 成正比。p1 那层 K = 3136，p2 那层 K = 128，拉力差约 25 倍。所以 p1 上升主要是因为这一层很宽，不一定是因为模型"发现自己过拟合"；p2 那层拉力小，交叉熵占上风，p 就慢慢变小。权重项的系数只有约 1e-12，几乎不起作用。
+- **30 个 epoch 不够**：p1 几乎匀速上升（每轮约 +0.006），没有变平。这次看到的是"学到一半"的 p。
+- **(b) 很好、(c) 一般**：用自己学到的 p 测试时，模型明显过度自信（gap +0.027），验证集 gap 从第 15 个 epoch 起一路上升。统一用 p = 0.3 测试时，p2 从 0.08 变成 0.3，测试噪声比训练时大得多，正好把过度自信抵消，ECE 变成所有方法中最低（0.0072）。所以它在 (b) 下排第一，有一部分是 p = 0.3 帮了忙。递减调度也有同样的现象。
+- **对"自己学 p"的方法，(c) 更能反映方法本身**：在 (c) 下我们的方法 ECE 0.0064，Concrete 0.0271。这符合我们方法的动机：Concrete 调 p 只看"交叉熵 + 正则项"，从来不看校准；我们的方法直接根据验证集上的过度自信来调 p。
+- **不做 MC 采样时帮助不大**：普通预测（a）ECE 为 0.048，和其他方法一样过度自信。
+
+### 局限和对 step 5 的影响
+
+- **只有 1 个种子和 10% 一种数据量**，方法之间差几个千分之一，可能只是随机波动。
+- **epoch 数要够**：step 5 要让 Concrete 的 p 学到稳定，否则对它不公平。开始前先确认 epoch 数。
+- **数据量会改变正则项的力度**（拉力约与 1/N 成正比）：1% 数据时拉力大 10 倍，p 可能很快升得很高；100% 数据时拉力小 10 倍，p 可能几乎不动。这和"数据越少越需要 dropout"一致，可以放到 Q3 讨论。
+- **(b) 和 (c) 都要报告**，并写清楚：(b) 是所有方法在同一个测试 p 下比较，(c) 是每个方法用自己学到的 p。
