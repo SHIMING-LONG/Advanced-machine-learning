@@ -77,7 +77,7 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 
 ### 下一步
 
-**Step 4**：1%、10%、100% 三种数据量 × 每种方法 5 个种子，加上固定 p = 0.1、0.5，批量运行，预计需要过夜。
+**Step 4**：1%、10%、100% 三种数据量 × 每种方法 5 个种子，加上固定 p = 0.1、0.5，批量运行
 
 
 ## 仓库结构
