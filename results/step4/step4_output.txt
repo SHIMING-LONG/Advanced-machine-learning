@@ -1,0 +1,82 @@
+训练集 5500 张（10%），30 个 epoch；起始 p = 0.1，l = 0.0001，t = 0.1，权重正则系数 1.82e-12，熵正则系数 3.64e-04
+
+=== Concrete Dropout ===
+  epoch  1  p1 0.104  p2 0.099  loss 1.1886  reg -0.39062  val acc 0.7542  val ECE 0.0601  val gap -0.0598  (16s)
+  epoch  2  p1 0.108  p2 0.097  loss 0.6328  reg -0.40027  val acc 0.7840  val ECE 0.0225  val gap -0.0081  (33s)
+  epoch  3  p1 0.112  p2 0.096  loss 0.5314  reg -0.41023  val acc 0.8094  val ECE 0.0273  val gap -0.0262  (46s)
+  epoch  4  p1 0.117  p2 0.095  loss 0.4746  reg -0.42038  val acc 0.8362  val ECE 0.0443  val gap -0.0435  (59s)
+  epoch  5  p1 0.121  p2 0.094  loss 0.4353  reg -0.43065  val acc 0.8434  val ECE 0.0314  val gap -0.0314  (71s)
+  epoch  6  p1 0.126  p2 0.093  loss 0.3991  reg -0.44113  val acc 0.8280  val ECE 0.0173  val gap +0.0073  (86s)
+  epoch  7  p1 0.131  p2 0.092  loss 0.3817  reg -0.45172  val acc 0.8598  val ECE 0.0255  val gap -0.0217  (98s)
+  epoch  8  p1 0.136  p2 0.092  loss 0.3566  reg -0.46248  val acc 0.8594  val ECE 0.0188  val gap -0.0121  (109s)
+  epoch  9  p1 0.141  p2 0.091  loss 0.3266  reg -0.47329  val acc 0.8614  val ECE 0.0142  val gap -0.0131  (122s)
+  epoch 10  p1 0.147  p2 0.090  loss 0.3193  reg -0.48432  val acc 0.8612  val ECE 0.0153  val gap +0.0009  (134s)
+  epoch 11  p1 0.153  p2 0.090  loss 0.2975  reg -0.49538  val acc 0.8734  val ECE 0.0065  val gap -0.0038  (146s)
+  epoch 12  p1 0.158  p2 0.090  loss 0.2796  reg -0.50645  val acc 0.8766  val ECE 0.0142  val gap -0.0109  (160s)
+  epoch 13  p1 0.164  p2 0.089  loss 0.2634  reg -0.51756  val acc 0.8736  val ECE 0.0116  val gap +0.0057  (171s)
+  epoch 14  p1 0.170  p2 0.088  loss 0.2505  reg -0.52864  val acc 0.8778  val ECE 0.0145  val gap +0.0081  (186s)
+  epoch 15  p1 0.177  p2 0.088  loss 0.2381  reg -0.53978  val acc 0.8734  val ECE 0.0190  val gap +0.0153  (198s)
+  epoch 16  p1 0.183  p2 0.088  loss 0.2274  reg -0.55090  val acc 0.8790  val ECE 0.0072  val gap +0.0054  (211s)
+  epoch 17  p1 0.190  p2 0.087  loss 0.2103  reg -0.56194  val acc 0.8802  val ECE 0.0086  val gap +0.0064  (223s)
+  epoch 18  p1 0.196  p2 0.087  loss 0.1990  reg -0.57291  val acc 0.8780  val ECE 0.0141  val gap +0.0116  (236s)
+  epoch 19  p1 0.203  p2 0.087  loss 0.1964  reg -0.58384  val acc 0.8808  val ECE 0.0206  val gap +0.0145  (248s)
+  epoch 20  p1 0.210  p2 0.086  loss 0.1865  reg -0.59452  val acc 0.8872  val ECE 0.0143  val gap +0.0070  (261s)
+  epoch 21  p1 0.217  p2 0.085  loss 0.1860  reg -0.60488  val acc 0.8808  val ECE 0.0239  val gap +0.0210  (273s)
+  epoch 22  p1 0.224  p2 0.084  loss 0.1697  reg -0.61511  val acc 0.8834  val ECE 0.0179  val gap +0.0175  (286s)
+  epoch 23  p1 0.231  p2 0.084  loss 0.1686  reg -0.62489  val acc 0.8876  val ECE 0.0159  val gap +0.0139  (298s)
+  epoch 24  p1 0.239  p2 0.083  loss 0.1657  reg -0.63477  val acc 0.8818  val ECE 0.0217  val gap +0.0206  (311s)
+  epoch 25  p1 0.246  p2 0.083  loss 0.1466  reg -0.64448  val acc 0.8772  val ECE 0.0298  val gap +0.0297  (323s)
+  epoch 26  p1 0.254  p2 0.082  loss 0.1493  reg -0.65401  val acc 0.8836  val ECE 0.0210  val gap +0.0182  (336s)
+  epoch 27  p1 0.261  p2 0.082  loss 0.1388  reg -0.66324  val acc 0.8776  val ECE 0.0285  val gap +0.0282  (348s)
+  epoch 28  p1 0.268  p2 0.082  loss 0.1408  reg -0.67194  val acc 0.8762  val ECE 0.0290  val gap +0.0282  (361s)
+  epoch 29  p1 0.275  p2 0.081  loss 0.1262  reg -0.68019  val acc 0.8800  val ECE 0.0290  val gap +0.0289  (374s)
+  epoch 30  p1 0.283  p2 0.081  loss 0.1207  reg -0.68823  val acc 0.8806  val ECE 0.0272  val gap +0.0272  (386s)
+(a) Standard           acc 0.8774   NLL 0.3961   ECE 0.0484   overconfidence gap +0.0484
+(b) MC p=0.3           acc 0.8782   NLL 0.3505   ECE 0.0072   overconfidence gap +0.0025
+(c) MC p=0.28/0.08     acc 0.8782   NLL 0.3645   ECE 0.0271   overconfidence gap +0.0271
+
+汇总（测试集）  (a) 普通预测  (b) MC dropout, p = 0.3（主结果）  (c) MC dropout, p = 训练结束时的 p
+
+ECE（越低越好）
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                        0.0599     0.0337          —    0.00
+Fixed                             0.0370     0.0134     0.0114    0.30
+Linear increasing                 0.0382     0.0092     0.0091    0.30
+Exponential increasing            0.0376     0.0121     0.0127    0.30
+Decreasing                        0.0596     0.0164     0.0473    0.10
+Calibration feedback (ours)       0.0400     0.0109     0.0064    0.31
+Concrete Dropout                  0.0484     0.0072     0.0271    0.18
+
+NLL（越低越好）
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                        0.4349     0.3762          —    0.00
+Fixed                             0.3730     0.3435     0.3436    0.30
+Linear increasing                 0.3757     0.3486     0.3485    0.30
+Exponential increasing            0.3765     0.3527     0.3517    0.30
+Decreasing                        0.4297     0.3599     0.3946    0.10
+Calibration feedback (ours)       0.3786     0.3463     0.3462    0.31
+Concrete Dropout                  0.3961     0.3505     0.3645    0.18
+
+gap = 置信度 − 准确率（>0 过度自信，<0 不够自信）
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                       +0.0595    -0.0337          —    0.00
+Fixed                            +0.0368    +0.0107    +0.0095    0.30
+Linear increasing                +0.0382    +0.0048    +0.0027    0.30
+Exponential increasing           +0.0372    +0.0089    +0.0070    0.30
+Decreasing                       +0.0593    +0.0163    +0.0471    0.10
+Calibration feedback (ours)      +0.0400    +0.0067    +0.0050    0.31
+Concrete Dropout                 +0.0484    +0.0025    +0.0271    0.18
+
+准确率
+schedule                         (a) Std  (b) MC0.3  (c) MCend   end p
+No dropout                        0.8767     0.8732          —    0.00
+Fixed                             0.8798     0.8782     0.8794    0.30
+Linear increasing                 0.8822     0.8805     0.8823    0.30
+Exponential increasing            0.8764     0.8746     0.8767    0.30
+Decreasing                        0.8773     0.8754     0.8762    0.10
+Calibration feedback (ours)       0.8777     0.8777     0.8780    0.31
+Concrete Dropout                  0.8774     0.8782     0.8782    0.18
+
+注：Concrete Dropout 的 end p 是两处 dropout 学到的 p 的平均值，分别为 p1 = 0.283，p2 = 0.081
+
+已保存: ../results/step4/step4_results.json, ../results/step4/step4_curves.png
