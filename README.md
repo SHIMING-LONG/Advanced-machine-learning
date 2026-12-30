@@ -15,7 +15,7 @@ SSY317 Advanced Probabilistic Machine Learning · Final Project
 - Q4：calibration-feedback dropout 能否胜过固定调度、curriculum 调度和 Concrete Dropout？做了温度缩放之后优势是否还在？
 - Q5：结论在分布偏移（旋转的 Fashion-MNIST）和 OOD 输入（MNIST）下是否成立？
 
-## 到目前为止（给队友的总结）
+## 到目前为止
 
 *更新于 2026-12-30。各步骤的细节见后面的 Step 1-3 小节。*
 
