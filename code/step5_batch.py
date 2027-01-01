@@ -27,6 +27,8 @@
        .venv/bin/python step5_batch.py --status
        .venv/bin/python step5_batch.py --summary
        .venv/bin/python step5_batch.py --plot
+  3) 全部跑完后：汇总表、成对比较和图（只读结果文件，不训练）：
+       .venv/bin/python step5_batch.py --analysis | tee ../results/step5/step5_summary.txt
   （可选）单独试跑：--pilot，结果放在 results/step5_pilot/
   也可以只跑一部分，例如：--fractions 0.1 --methods feedback concrete --seeds 0 1
 """
@@ -254,7 +256,7 @@ def print_summary(out, fractions, methods):
             ("ECE (c)", "mc_p_final", "ece"), ("NLL (b)", "mc_p_test", "nll"),
             ("acc (b)", "mc_p_test", "acc")]
     w = max(len(LABELS[m]) for m in methods) + 2
-    for f in fractions:
+    for f in sorted(fractions):
         rows = [r for r in results if r["info"]["fraction"] == f]
         if not rows:
             continue
@@ -271,7 +273,76 @@ def print_summary(out, fractions, methods):
                 line += f"{'—':>17}" if not vals else f"{np.mean(vals):>10.4f} ± {np.std(vals):.4f}"
             line += f"{np.mean([r['test']['final_p'] for r in rs]):>8.2f}"
             print(line)
-    print("\n(a) 普通预测  (b) MC dropout，p = 0.3（主结果）  (c) MC dropout，p = 训练结束时的 p")
+    print("\n(a) 普通预测  (b) MC dropout，所有方法都用 p = 0.3  (c) MC dropout，每个方法用自己训练结束时的 p")
+
+
+def print_comparisons(out, fractions, seeds):
+    """我们的方法和各个对手的成对比较：同一个种子（同样的初始权重和训练数据）下相减，
+    看 5 个种子里我们赢了几次，并给出成对 t 值（|t| > 2.78 约等于 5 个种子时 p < 0.05）。"""
+    runs = {(r["info"]["fraction"], r["info"]["method"], r["info"]["seed"]): r for r in load_runs(out)}
+
+    def test(f, m, s, key):              # 测试方式 (c)；无 dropout 没有 (c)，用普通预测
+        t = runs[(f, m, s)]["test"]
+        return (t["mc_p_final"] or t["standard"])[key]
+
+    def pick_fixed(f, s):                # 在验证集上挑最好的固定 p：看最后一个 epoch 的验证集 ECE
+        return min(["fixed_0.1", "fixed", "fixed_0.5"], key=lambda m: runs[(f, m, s)]["history"][-1]["val_ece"])
+
+    def line(name, ours, other):
+        out_ = f"  vs {name:<34}"
+        for key in ("ece", "nll"):
+            d = np.array(ours[key]) - np.array(other[key])
+            t = d.mean() / (d.std(ddof=1) / np.sqrt(len(d))) if d.std() > 0 else float("nan")
+            out_ += f"  {key.upper()} 差 {d.mean():+.4f}（赢 {(d < 0).sum()}/{len(d)}，t = {t:+.2f}）"
+        print(out_)
+
+    print("\n=== 成对比较：calibration feedback − 对手（测试方式 (c)，负数 = 我们更好）===")
+    for f in sorted(fractions):
+        if not all((f, m, s) in runs for m in METHODS for s in seeds):
+            continue
+        ours = {k: [test(f, "feedback", s, k) for s in seeds] for k in ("ece", "nll")}
+        picks = [pick_fixed(f, s) for s in seeds]
+        print(f"\n{round(f * 100):g}% 数据（我们的方法最后的 p：" +
+              " ".join(f"{runs[(f, 'feedback', s)]['test']['final_p']:.2f}" for s in seeds) + "）")
+        best = {k: [test(f, m, s, k) for m, s in zip(picks, seeds)] for k in ("ece", "nll")}
+        line(f"验证集挑出的固定 p（{'/'.join(sorted(set(FIXED_P[m] and str(FIXED_P[m]) for m in picks)))}）", ours, best)
+        for m in ["none", "fixed_0.1", "fixed", "fixed_0.5", "linear", "exp", "decreasing", "concrete"]:
+            line(LABELS[m], ours, {k: [test(f, m, s, k) for s in seeds] for k in ("ece", "nll")})
+
+
+def plot_by_data_size(out, fractions, methods, seeds):
+    """汇总图：横轴是数据量，纵轴是测试 ECE / NLL（方式 (c)），每个方法一条线，误差线 = 种子间标准差。"""
+    runs = {(r["info"]["fraction"], r["info"]["method"], r["info"]["seed"]): r for r in load_runs(out)}
+    fracs = sorted(fractions)
+    fig, axes = plt.subplots(1, 2, figsize=(13, 4.8))
+    for ax, key, title in [(axes[0], "ece", "Test ECE (MC dropout, own final p)"),
+                           (axes[1], "nll", "Test NLL (MC dropout, own final p)")]:
+        for i, m in enumerate(methods):
+            means, stds = [], []
+            for f in fracs:
+                v = [(runs[(f, m, s)]["test"]["mc_p_final"] or runs[(f, m, s)]["test"]["standard"])[key]
+                     for s in seeds if (f, m, s) in runs]
+                means.append(np.mean(v))
+                stds.append(np.std(v))
+            x = np.arange(len(fracs)) + (i - len(methods) / 2) * 0.03     # 稍微错开，误差线不重叠
+            bold = m in ("feedback", "concrete")
+            ax.errorbar(x, means, yerr=stds, color=COLORS[m], lw=2.5 if bold else 1.6, marker="o",
+                        ms=6 if bold else 4, capsize=3, label=LABELS[m])
+        ax.set_xticks(range(len(fracs)), [f"{round(f * 100):g}%" for f in fracs])
+        ax.set_xlabel("Training data")
+        ax.set_title(title, fontsize=11, loc="left")
+        ax.grid(alpha=0.25)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, frameon=False, fontsize=10)
+    fig.suptitle(f"Calibration vs. training-set size (mean ± std over {len(seeds)} seeds)",
+                 fontsize=12, x=0.01, ha="left")
+    fig.tight_layout(rect=(0, 0.13, 1, 1))
+    path = f"{out}/step5_by_data_size.png"
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    print(f"已保存: {path}")
 
 
 # ---------------- 5. 试跑曲线：判断 epoch 数够不够 ----------------
@@ -337,6 +408,7 @@ if __name__ == "__main__":
     ap.add_argument("--status", action="store_true", help="只看进度")
     ap.add_argument("--summary", action="store_true", help="只打印汇总表")
     ap.add_argument("--plot", action="store_true", help="只画训练曲线")
+    ap.add_argument("--analysis", action="store_true", help="汇总表 + 成对比较 + 按数据量的汇总图")
     args = ap.parse_args()
 
     out = args.out or (PILOT_OUT if args.pilot else OUT)
@@ -353,6 +425,11 @@ if __name__ == "__main__":
         print_summary(out, fractions, methods)
     elif args.plot:
         plot_runs(out, fractions, methods)
+    elif args.analysis:
+        print_summary(out, fractions, methods)
+        print_comparisons(out, fractions, seeds)
+        plot_by_data_size(out, fractions, methods, seeds)
+        plot_runs(out, sorted(fractions), methods)
     else:
         os.makedirs(out, exist_ok=True)
         run_batch(out, fractions, methods, seeds, epochs)
