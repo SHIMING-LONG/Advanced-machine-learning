@@ -59,9 +59,12 @@ class ConcreteCNN(SmallCNN):
     """卷积和全连接层和 SmallCNN 完全一样（同一个随机种子 → 同样的初始权重），
     只有 dropout 不同：两处 dropout 各有一个可学习的 p。"""
 
-    def __init__(self, p_init=P_INIT, temp=TEMP):
+    def __init__(self, p_init=P_INIT, temp=TEMP, n_train=N_TRAIN):
         super().__init__(p=None)       # self.p = None 表示"用学到的 p"；设成一个数则两处都用这个数
         self.temp = temp
+        # 正则系数和训练集大小 N 有关；默认用本文件的 10% 数据，step 5 换数据量时会传入 n_train
+        self.weight_reg = LENGTH_SCALE ** 2 / n_train    # l² / N
+        self.dropout_reg = 2.0 / n_train                 # 2 / N
         # 学的是 logit(p)，经过 sigmoid 变回 p，这样 p 永远在 0 和 1 之间
         logit = math.log(p_init) - math.log(1 - p_init)
         self.p_logit = nn.Parameter(torch.full((2,), logit))
@@ -100,9 +103,9 @@ class ConcreteCNN(SmallCNN):
         reg = 0.0
         for p, layer in zip(torch.sigmoid(self.p_logit), [self.fc1, self.fc2]):
             sq = layer.weight.pow(2).sum() + layer.bias.pow(2).sum()
-            weight_term = WEIGHT_REG * sq / (1 - p)
+            weight_term = self.weight_reg * sq / (1 - p)
             k = layer.in_features                           # 这处 dropout 的输入维度 K
-            entropy_term = DROPOUT_REG * k * (p * torch.log(p) + (1 - p) * torch.log(1 - p))
+            entropy_term = self.dropout_reg * k * (p * torch.log(p) + (1 - p) * torch.log(1 - p))
             reg = reg + weight_term + entropy_term
         return reg
 

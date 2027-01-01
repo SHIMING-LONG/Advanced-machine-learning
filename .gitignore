@@ -12,3 +12,7 @@ __pycache__/
 
 # 根目录下重复的数据副本（和 code/data 完全一样），只上传 code/data
 /data/
+
+# step 5 的模型文件（约 230 MB）：不放进仓库，压缩后另外上传（GitHub Release 或 Google Drive）
+results/step5/models/
+results/step5_pilot/models/

@@ -65,10 +65,11 @@ train_loader = torch.utils.data.DataLoader(small_train, batch_size=BATCH, shuffl
 
 
 # ---------------- 2. 调度：第几个 epoch 用多大的 p ----------------
-def dropout_rate(schedule, epoch):
+def dropout_rate(schedule, epoch, epochs=EPOCHS):
     """返回第 epoch 个 epoch（从 0 数起）使用的 dropout 率。
-    s 是训练进度：第一个 epoch 为 0，最后一个 epoch 为 1。"""
-    s = epoch / (EPOCHS - 1)
+    s 是训练进度：第一个 epoch 为 0，最后一个 epoch 为 1。
+    epochs 是总 epoch 数，默认用本文件的 EPOCHS；step 5 换别的 epoch 数时会传入。"""
+    s = epoch / (epochs - 1) if epochs > 1 else 0.0
     if schedule == "none":
         return 0.0
     if schedule == "fixed":
